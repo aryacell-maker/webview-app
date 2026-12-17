@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Loading</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none}
+html,body{
+  width:100%;height:100%;
+  background:#000;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;
+  font-family:system-ui,sans-serif;
+  color:#fff;
+}
+.spin{
+  width:40px;height:40px;
+  border:3px solid rgba(255,255,255,.15);
+  border-top-color:#fff;
+  border-radius:50%;
+  animation:s .7s linear infinite;
+}
+@keyframes s{to{transform:rotate(360deg)}}
+.t{margin-top:16px;font-size:13px;opacity:.55;letter-spacing:.4px}
+</style>
+</head>
+<body>
+  <div class="spin"></div>
+  <div class="t">Memuat...</div>
+</body>
+</html>
