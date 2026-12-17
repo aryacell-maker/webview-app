@@ -3,10 +3,12 @@ package com.katrax.app;
 import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -14,6 +16,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import androidx.appcompat.app.AppCompatActivity;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -25,23 +28,27 @@ import java.util.concurrent.Executors;
 public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
+    private WebView loadingView;
 
     private static final String CONFIG_URL =
             "https://aryacell-maker.github.io/web-config/url.txt";
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private boolean mainFrameError = false;
 
-    // Upload file (gambar / video)
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_CHOOSER_REQUEST = 1002;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceedInstanceState);
 
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+
+        // ===== WebView utama (belakang) =====
         webView = new WebView(this);
+        webView.setBackgroundColor(Color.BLACK);
 
         WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true);
@@ -58,6 +65,12 @@ public class MainActivity extends AppCompatActivity {
         ws.setCacheMode(WebSettings.LOAD_DEFAULT);
         ws.setJavaScriptCanOpenWindowsAutomatically(true);
 
+        // ===== Loading lokal (depan) =====
+        loadingView = new WebView(this);
+        loadingView.setBackgroundColor(Color.BLACK);
+        loadingView.getSettings().setJavaScriptEnabled(true);
+        loadingView.loadUrl("file:///android_asset/loading.html");
+
         webView.setWebViewClient(new WebViewClient() {
 
             @Override
@@ -72,19 +85,26 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onPageStarted(WebView view, String url, Bitmap favicon) {
-                mainFrameError = false;
+                // biarkan loading tetap tampil sampai finished
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (url != null && !url.contains("offline.html") && !url.contains("loading.html")) {
+                    loadingView.setVisibility(View.GONE);
+                }
             }
 
             @Override
             public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame()) {
-                    mainFrameError = true;
-                    loadOfflinePage();
+                    loadingView.setVisibility(View.GONE);
+                    view.loadUrl("file:///android_asset/offline.html");
                 }
             }
         });
 
-        // ===== UPLOAD FILE (gambar / video) =====
+        // ===== Upload file =====
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onShowFileChooser(
@@ -108,13 +128,19 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        setContentView(webView);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        root.addView(loadingView, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
 
-        // Ambil URL dari url.txt lalu buka
+        setContentView(root);
+
+        // Web load di belakang, loading tetap di depan
         fetchTargetAndLoad();
     }
 
-    // ================== HASIL PILIH FILE ==================
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -123,7 +149,6 @@ public class MainActivity extends AppCompatActivity {
             if (filePathCallback == null) return;
 
             Uri[] results = null;
-
             if (resultCode == Activity.RESULT_OK && data != null) {
                 if (data.getDataString() != null) {
                     results = new Uri[]{Uri.parse(data.getDataString())};
@@ -135,17 +160,14 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }
             }
-
             filePathCallback.onReceiveValue(results);
             filePathCallback = null;
         }
     }
 
-    // ================== BACA url.txt ==================
     private void fetchTargetAndLoad() {
         executor.execute(() -> {
             String target = null;
-
             try {
                 URL url = new URL(CONFIG_URL + "?t=" + System.currentTimeMillis());
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -172,24 +194,18 @@ public class MainActivity extends AppCompatActivity {
             }
 
             final String finalTarget = target;
-
             handler.post(() -> {
                 if (finalTarget != null &&
                         (finalTarget.startsWith("http://") || finalTarget.startsWith("https://"))) {
                     webView.loadUrl(finalTarget);
                 } else {
-                    loadOfflinePage();
+                    loadingView.setVisibility(View.GONE);
+                    webView.loadUrl("file:///android_asset/offline.html");
                 }
             });
         });
     }
 
-    // ================== OFFLINE ==================
-    private void loadOfflinePage() {
-        webView.loadUrl("file:///android_asset/offline.html");
-    }
-
-    // ================== LINK APP LUAR ==================
     private boolean handleUrl(String url) {
         if (url == null) return false;
 
