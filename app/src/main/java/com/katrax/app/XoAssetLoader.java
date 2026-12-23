@@ -63,7 +63,7 @@ final class XoAssetLoader {
     }
 
     private static WebResourceResponse notFound() {
-        String message = "<!doctype html><meta charset='utf-8'><title>KatRax</title>"
+        String message = "<!doctype html><meta charset='utf-8'><title>LAZARUS</title>"
                 + "<body style='background:#090909;color:#fff;font:14px sans-serif;padding:24px'>"
                 + "<h3>Halaman lokal gagal dimuat</h3><p>Periksa file .xo dan aset aplikasi.</p></body>";
         return new WebResourceResponse("text/html", "UTF-8",
