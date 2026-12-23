@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Encrypt KatRax HTML pages into AES-256-GCM .xo assets.
+"""Encrypt LAZARUS HTML pages into AES-256-GCM .xo assets.
 
 Usage:
   python tools/encrypt_assets.py --source public --output app/src/main/assets/web
@@ -24,7 +24,7 @@ EXCLUDED_HTML = {"ddos.html"}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Encrypt KatRax HTML into .xo files")
+    parser = argparse.ArgumentParser(description="Encrypt LAZARUS HTML into .xo files")
     parser.add_argument("--source", default="public", help="Folder containing HTML and assets")
     parser.add_argument("--output", default="app/src/main/assets/web", help="Android web asset output")
     args = parser.parse_args()
@@ -57,7 +57,7 @@ def main() -> None:
         shutil.copytree(source_assets, target_assets)
         print(f"Copied assets: {source_assets} -> {target_assets}")
 
-    print(f"Done: {len(html_files)} HTML files encrypted.")
+    print(f"Done: {len(html_files)} encrypted pages verified.")
 
 
 if __name__ == "__main__":
