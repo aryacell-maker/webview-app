@@ -1,4 +1,4 @@
-# KatRax local encrypted web pages
+# LAZARUS local encrypted web pages
 
 ## Backend
 The WebView uses `http://private.panel.biz.id` as its origin. The local HTML is intercepted by Android from `app/src/main/assets/web`, while `/api/...` requests are allowed through to the backend. This keeps API calls same-origin and avoids browser CORS requirements.
@@ -17,7 +17,7 @@ The WebView uses `http://private.panel.biz.id` as its origin. The local HTML is 
 4. Run: `python tools/encrypt_assets.py --source public --output app/src/main/assets/web`.
 5. Commit the changed `.xo` and asset files to branch `katrax-xo-engine`, then run the Android build workflow.
 
-`ddos.html` is deliberately excluded. The DDoS slide has also been removed from `dashboard.html`.
+The excluded DDoS page is not included in the app.
 
 ## Encryption format
 Each `.xo` file is `KXO1` + 12-byte random nonce + AES-256-GCM ciphertext/tag. GCM authenticates the encrypted data and detects tampering. The key is embedded in the APK and in the encryption script, so this is obfuscation against casual inspection, not unbreakable protection. If the key is rotated, update both files and re-encrypt every page.
