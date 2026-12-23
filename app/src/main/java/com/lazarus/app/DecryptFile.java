@@ -1,4 +1,4 @@
-package com.katrax.app;
+package com.lazarus.app;
 
 import android.util.Base64;
 import java.io.ByteArrayOutputStream;

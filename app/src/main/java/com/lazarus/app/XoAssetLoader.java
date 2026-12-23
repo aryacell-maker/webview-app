@@ -1,4 +1,4 @@
-package com.katrax.app;
+package com.lazarus.app;
 
 import android.content.Context;
 import android.net.Uri;

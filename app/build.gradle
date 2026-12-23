@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.katrax.app'
+    namespace 'com.lazarus.app'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.katrax.app"
+        applicationId "com.lazarus.app"
         minSdk 24
         targetSdk 34
         versionCode 1
