@@ -20,9 +20,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
-    private static final String APP_ORIGIN = "http://private.panel.biz.id";
+    private static final String APP_ORIGIN = "http://serverpanelprivate.tokopanel.store:2044";
     private static final String APP_START = APP_ORIGIN + "/__katrax__/Login.html";
-    private static final String APP_HOST = "private.panel.biz.id";
+    private static final String APP_HOST = "serverpanelprivate.tokopanel.store";
     private static final int FILE_CHOOSER_REQUEST = 1002;
 
     private WebView webView;
