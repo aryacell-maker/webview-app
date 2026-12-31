@@ -21,32 +21,43 @@ final class XoAssetLoader {
         String path = uri.getPath();
         if (path == null) return null;
 
+        // Reject unsafe paths before resolving anything inside APK assets.
         if (path.contains("..") || path.contains("\\")) return notFound();
-        String assetPath = null;
+
+        String assetPath;
         boolean encryptedHtml = false;
 
         if ("/".equals(path)) {
             assetPath = "web/Login.xo";
             encryptedHtml = true;
+        } else if (path.startsWith(PREFIX)) {
+            String relative = path.substring(PREFIX.length());
+
+            // Relative CSS, JS, images and fonts resolve under /__katrax__/assets/.
+            if (relative.startsWith("assets/")) {
+                assetPath = "web/" + relative;
+            } else {
+                if (relative.isEmpty()) relative = "Login.html";
+                if (relative.toLowerCase(Locale.ROOT).endsWith(".html")) {
+                    String pageName = relative.substring(0, relative.length() - 5);
+                    pageName = canonicalPageName(pageName);
+                    assetPath = "web/" + pageName + ".xo";
+                    encryptedHtml = true;
+                } else {
+                    assetPath = "web/" + relative;
+                }
+            }
         } else if ("/execution".equals(path) || "/execution/".equals(path)) {
             assetPath = "web/execution.xo";
             encryptedHtml = true;
         } else if ("/sender".equals(path) || "/sender/".equals(path)) {
             assetPath = "web/sender.xo";
             encryptedHtml = true;
-        } else if (path.startsWith(PREFIX)) {
-            String relative = path.substring(PREFIX.length());
-            if (relative.isEmpty()) relative = "Login.html";
-            if (relative.endsWith(".html")) {
-                assetPath = "web/" + relative.substring(0, relative.length() - 5) + ".xo";
-                encryptedHtml = true;
-            } else {
-                assetPath = "web/" + relative;
-            }
         } else if (path.startsWith("/assets/")) {
             assetPath = "web" + path;
         } else {
-            return null; // API and all other server requests continue to the backend.
+            // API requests and unknown server routes must reach the backend.
+            return null;
         }
 
         try {
@@ -60,6 +71,15 @@ final class XoAssetLoader {
         } catch (IOException | GeneralSecurityException error) {
             return notFound();
         }
+    }
+
+    // Keep compatibility with both underscore and hyphen URL spellings.
+    private static String canonicalPageName(String name) {
+        String lower = name.toLowerCase(Locale.ROOT);
+        if ("info-dc".equals(lower) || "info_dc".equals(lower)) return "info_dc";
+        if ("info-page".equals(lower) || "info_page".equals(lower)) return "info_page";
+        if ("create_user".equals(lower) || "create-user".equals(lower)) return "create-user";
+        return name;
     }
 
     private static WebResourceResponse notFound() {
