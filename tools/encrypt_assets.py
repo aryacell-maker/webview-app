@@ -20,7 +20,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 MAGIC = b"KXO1"
 KEY = bytes.fromhex("6eba06230c14029b067ca1ee75a9ec1e11fd76ccdda8b85a73ad7fd5f1b5ecf1")
-EXCLUDED_HTML = {"ddos.html"}
+EXCLUDED_HTML = set()
 
 
 def main() -> None:
@@ -39,9 +39,9 @@ def main() -> None:
         raise SystemExit("No eligible HTML files found.")
 
     output.mkdir(parents=True, exist_ok=True)
-    for old in output.glob("*.xo"):
-        old.unlink()
 
+    # Keep existing encrypted pages that are not present in this source folder.
+    # Each matching page is overwritten with a freshly encrypted version below.
     cipher = AESGCM(KEY)
     for html in html_files:
         nonce = secrets.token_bytes(12)
@@ -57,7 +57,7 @@ def main() -> None:
         shutil.copytree(source_assets, target_assets)
         print(f"Copied assets: {source_assets} -> {target_assets}")
 
-    print(f"Done: {len(html_files)} encrypted pages verified.")
+    print(f"Done: {len(html_files)} pages encrypted.")
 
 
 if __name__ == "__main__":
